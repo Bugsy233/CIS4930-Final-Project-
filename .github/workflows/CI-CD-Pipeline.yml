@@ -75,7 +75,7 @@ jobs:
         run: |
           echo "Before removing flask container, check the counter value:"
           curl -fs http://localhost:5000/count
-          docker rm -r redis 
+          docker rm -f redis 
           terraform apply -auto-approve
           sleep 5
           echo "After removing redis container, check the counter value:"
