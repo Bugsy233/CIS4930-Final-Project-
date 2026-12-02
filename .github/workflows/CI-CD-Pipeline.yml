@@ -1,0 +1,86 @@
+name: CI/CD Pipeline for database application
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  
+
+jobs: 
+  build-deploy-test:
+    runs-on: ubuntu-latest
+    steps: 
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check Docker set up 
+        run: | 
+            docker --version
+            docker ps
+
+      - name: Build Docker Flask image 
+        run: docker build -t flask-redis-counter:latest ./app 
+      
+      - name: Set up Terraform 
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+
+      - name: Terraform Init
+        run: terraform init 
+
+      - name: Terraform format 
+        run: terraform fmt -check
+      
+      - name: Terraform Validate
+        run: terraform validate
+      
+      - name: Terraform Plan
+        run: terraform plan -out=tfplan -input=false
+      
+      - name: Terraform Apply
+        run: terraform apply -input=false tfplan
+      
+      - name: Show deployed resources
+        run: | 
+          docker ps 
+          docker network inspect flask-redis-net
+
+      - name: Wait for application to start before sending requests
+        run: sleep 10
+
+      - name: Test health check of application 
+        run: curl -fs http://localhost:5000/health
+
+      - name: Test Counter for Requests 
+        run: | 
+          curl -fs http://localhost:5000/
+          curl -fs http://localhost:5000/
+          curl -fs http://localhost:5000/
+          curl -fs http://localhost:5000/
+          curl -fs http://localhost:5000/
+      
+      - name: Test Counter Value 
+        run: curl -fs http://localhost:5000/count
+
+      - name: Test Data Persistence full functionallity 
+        run: |
+          echo "Before removing flask container, check the counter value:"
+          curl -fs http://localhost:5000/count
+          docker rm -r redis 
+          terraform destroy -auto-approve
+          sleep 5
+          echo "After removing redis container, check the counter value:"
+          curl -fs http://localhost:5000/count
+      
+      - name : Terraform Destroy
+        if: always()
+        run: terraform destroy -auto-approve
