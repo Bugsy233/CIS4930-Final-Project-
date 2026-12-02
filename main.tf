@@ -29,9 +29,6 @@ resource "docker_image" "redis" {
 resource "docker_image" "flask_app" {
   name         = "flask-redis-counter:latest"
   keep_locally = true
-  build {
-    context = path.module
-  }
 }
 
 # docker container for redis 
