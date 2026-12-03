@@ -2,6 +2,42 @@
 This application will create a small Persistent Application Database that is locally hosted and runs locally on docker.
 Selected Option 2 - Persistent Application Database
 This app creates a small persistent database that runs locally on docker and managed by terraform. A flask web app counts visits to the web app and stores this number into a redis database. Redis saves the count to a docker volume for persistent access. 
+Now building on top of the previous terraform infrastructure incorporating Github actions to introduce a CI/CD pipeline. 
+
+On every push or pull request to the git repository will trigger the actions below.
+
+Checkout repository: will copy all files from the repo 
+
+Check Docker set up: Will display docker version and docker ps to show no docker containers running yet 
+
+Build Docker Flask image: Will build the Flask image specified in main.tf
+
+Set up Terraform: Will download Terraform so it can be used within github actions 
+
+Terraform init: Will run terraform init
+
+Terraform format: Will run terraform fmt
+
+Terraform Validate: Will run terraform validate
+
+Terraform Plan: Will run terraform plan
+
+Terraform Apply: Will run terraform apply 
+
+Show deployed resources: Will show both docker containers and docker network details 
+
+Wait for application to start before sending requests: Will wait for 10 seconds so all containers all running before sending requests and causing incorrect behavior 
+
+Test health check of application: Will send a request to the flask app and if successful return status: ok
+
+Test Counter Results: Will send requests to the flask app and then incriment the counter
+
+Test Data Persistence full functionallity: Will check that the data persists if successful should show the same count before and after value
+
+Terraform Destroy: Will run terraform destroy 
+
+
+Below is a more in depth walk through of important steps mentioned above: 
 To be able to run this application must have docker and terraform installed locally on your machine.
 ## Deploying app:  
 
